@@ -22,16 +22,16 @@ ICON_BASE = "https://raw.githubusercontent.com/erikflowers/weather-icons/master/
 # Mapa reestruturado: cada condição tem variante "day" e "night" explícita,
 # assim a escolha de dia/noite não depende do condition_slug (que pode vir em cache).
 HG_ICON_MAP = {
-    "clear":   {"day": ("day-sunny",     (245,158,11)), "night": ("night-clear",   (99,102,241))},
-    "cloud":   {"day": ("cloudy",        (100,116,139)), "night": ("cloudy",        (100,116,139))},
-    "cloudly": {"day": ("day-cloudy",    (148,163,184)), "night": ("night-cloudy",  (100,116,139))},
-    "fog":     {"day": ("fog",           (148,163,184)), "night": ("fog",           (148,163,184))},
+    "clear":   {"day": ("day-sunny",     (245,158,11)), "night": ("night-clear",   (165,180,252))},
+    "cloud":   {"day": ("cloudy",        (203,213,225)), "night": ("cloudy",        (203,213,225))},
+    "cloudly": {"day": ("day-cloudy",    (226,232,240)), "night": ("night-cloudy",  (203,213,225))},
+    "fog":     {"day": ("fog",           (226,232,240)), "night": ("fog",           (226,232,240))},
     "hail":    {"day": ("hail",          (147,197,253)), "night": ("hail",          (147,197,253))},
-    "rain":    {"day": ("rain",          (59,130,246)),  "night": ("night-rain",    (59,130,246))},
+    "rain":    {"day": ("rain",          (96,165,250)),  "night": ("night-rain",    (96,165,250))},
     "sleet":   {"day": ("sleet",         (147,197,253)), "night": ("sleet",         (147,197,253))},
     "snow":    {"day": ("snow",          (147,197,253)), "night": ("snow",          (147,197,253))},
-    "storm":   {"day": ("storm-showers", (99,102,241)),  "night": ("storm-showers", (99,102,241))},
-    "none":    {"day": ("day-cloudy",    (148,163,184)), "night": ("night-cloudy",  (100,116,139))},
+    "storm":   {"day": ("storm-showers", (165,180,252)),  "night": ("storm-showers", (165,180,252))},
+    "none":    {"day": ("day-cloudy",    (226,232,240)), "night": ("night-cloudy",  (203,213,225))},
 }
 
 HG_DESC_MAP = {
@@ -61,26 +61,26 @@ HG_DESC_MAP = {
 
 OM_ICON_MAP = {
     0:  ("day-sunny",      (245,158,11)),
-    1:  ("day-cloudy",     (148,163,184)),
-    2:  ("day-cloudy",     (148,163,184)),
-    3:  ("cloudy",         (100,116,139)),
-    45: ("fog",            (148,163,184)),
-    48: ("fog",            (148,163,184)),
+    1:  ("day-cloudy",     (226,232,240)),
+    2:  ("day-cloudy",     (226,232,240)),
+    3:  ("cloudy",         (203,213,225)),
+    45: ("fog",            (226,232,240)),
+    48: ("fog",            (226,232,240)),
     51: ("sprinkle",       (96,165,250)),
     53: ("sprinkle",       (96,165,250)),
     55: ("sprinkle",       (96,165,250)),
-    61: ("rain",           (59,130,246)),
-    63: ("rain",           (59,130,246)),
-    65: ("rain",           (37,99,235)),
+    61: ("rain",           (96,165,250)),
+    63: ("rain",           (96,165,250)),
+    65: ("rain",           (96,165,250)),
     71: ("snow",           (147,197,253)),
     73: ("snow",           (147,197,253)),
     75: ("snow",           (147,197,253)),
-    80: ("showers",        (59,130,246)),
-    81: ("showers",        (59,130,246)),
-    82: ("showers",        (37,99,235)),
-    95: ("storm-showers",  (99,102,241)),
-    96: ("storm-showers",  (99,102,241)),
-    99: ("thunderstorm",   (79,70,229)),
+    80: ("showers",        (96,165,250)),
+    81: ("showers",        (96,165,250)),
+    82: ("showers",        (96,165,250)),
+    95: ("storm-showers",  (165,180,252)),
+    96: ("storm-showers",  (165,180,252)),
+    99: ("thunderstorm",   (165,180,252)),
 }
 
 OM_DESC_MAP = {
@@ -118,7 +118,7 @@ def hg_desc(descricao):
     return HG_DESC_MAP.get(descricao, descricao)
 
 def om_icone(wmo):
-    return OM_ICON_MAP.get(wmo, ("day-cloudy", (148,163,184)))
+    return OM_ICON_MAP.get(wmo, ("day-cloudy", (226,232,240)))
 
 def om_desc(wmo):
     return OM_DESC_MAP.get(wmo, "Variável")
@@ -217,7 +217,7 @@ def gerar_imagem(hg, om):
     for y in range(ALTURA):
         t = y / ALTURA
         draw.line([(0,y),(LARGURA,y)], fill=(
-            int(240 - t*25), int(248 - t*20), int(255 - t*10)
+            int(18 - t*8), int(40 - t*14), int(84 - t*24)
         ))
 
     fb28 = fonte(28, bold=True)
@@ -246,32 +246,36 @@ def gerar_imagem(hg, om):
     else:
         vento0 = hg.get("wind_speedy", "0 km/h")
 
-    draw.text((14, 10), "Santa Rosa - RS", font=fb13, fill=(40,40,80))
+    draw.text((14, 10), "Santa Rosa - RS", font=fb13, fill=(255,255,255))
 
     nome_ic, cor_ic = hg_icone(condition, is_dia)
     ic_hoje = cache_icone(nome_ic, cor_ic, tamanho=54)
     colar_icone(img, ic_hoje, 42, 65)
 
-    draw.text((78, 40), f"{tmin0}°/{tmax0}°", font=fb28, fill=(25,25,60))
-    draw.text((90, 78), desc0[:18],            font=fb11, fill=(80,80,130))
+    # Mínima em azul, barra em branco, máxima em laranja (mesmas cores dos próximos dias)
+    x_t = 78
+    for txt, cor in [(f"{tmin0}°", (125,190,255)), ("/", (255,255,255)), (f"{tmax0}°", (255,138,92))]:
+        draw.text((x_t, 40), txt, font=fb28, fill=cor)
+        x_t += int(draw.textlength(txt, font=fb28))
+    draw.text((90, 78), desc0[:18],            font=fb11, fill=(191,219,254))
 
     cy_info = 106
     nome_ic2, cor_ic2 = hg_icone("rain", is_dia)
     ic_chuva = cache_icone(nome_ic2, cor_ic2, tamanho=18)
     colar_icone(img, ic_chuva, 20, cy_info+6)
-    draw.text((32, cy_info),    f"{chuva0:.0f} mm", font=fb10, fill=(50,90,200))
-    draw.text((32, cy_info+13), "Chuva",             font=f9,   fill=(110,120,160))
+    draw.text((32, cy_info),    f"{chuva0:.0f} mm", font=fb10, fill=(147,197,253))
+    draw.text((32, cy_info+13), "Chuva",             font=f9,   fill=(156,172,200))
 
-    draw.text((105, cy_info),    f"{umid}%", font=fb10, fill=(50,90,200))
-    draw.text((105, cy_info+13), "Umidade",  font=f9,   fill=(110,120,160))
+    draw.text((105, cy_info),    f"{umid}%", font=fb10, fill=(147,197,253))
+    draw.text((105, cy_info+13), "Umidade",  font=f9,   fill=(156,172,200))
 
-    draw.text((32,  cy_info+30), str(vento0),   font=fb10, fill=(50,90,200))
-    draw.text((32,  cy_info+43), "Vento máx.",  font=f9,   fill=(110,120,160))
+    draw.text((32,  cy_info+30), str(vento0),   font=fb10, fill=(147,197,253))
+    draw.text((32,  cy_info+43), "Vento máx.",  font=f9,   fill=(156,172,200))
 
-    draw.text((105, cy_info+30), f"{sr}  {ss}", font=fb10, fill=(50,90,200))
-    draw.text((105, cy_info+43), "Nasc / Pôr",  font=f9,   fill=(110,120,160))
+    draw.text((105, cy_info+30), f"{sr}  {ss}", font=fb10, fill=(147,197,253))
+    draw.text((105, cy_info+43), "Nasc / Pôr",  font=f9,   fill=(156,172,200))
 
-    draw.line([(193,8),(193,ALTURA-8)], fill=(195,210,230), width=1)
+    draw.line([(193,8),(193,ALTURA-8)], fill=(51,75,120), width=1)
 
     row_h = (ALTURA - 16) // 3
     dias = []
@@ -302,12 +306,12 @@ def gerar_imagem(hg, om):
     for ri, dia in enumerate(dias[:3]):
         ry = 8 + ri * row_h
         if ri > 0:
-            draw.line([(197, ry),(LARGURA-6, ry)], fill=(205,218,235), width=1)
+            draw.line([(197, ry),(LARGURA-6, ry)], fill=(51,75,120), width=1)
 
         cy_row = ry + row_h//2 - 12
 
-        draw.text((200, cy_row),    dia["nome"],      font=fb10, fill=(70,70,120))
-        draw.text((200, cy_row+14), dia["desc"][:14], font=f9,   fill=(110,120,165))
+        draw.text((200, cy_row),    dia["nome"],      font=fb10, fill=(255,255,255))
+        draw.text((200, cy_row+14), dia["desc"][:14], font=f9,   fill=(156,172,200))
 
         nome_ic3, cor_ic3 = dia["icone"]
         ic = cache_icone(nome_ic3, cor_ic3, tamanho=30)
@@ -316,13 +320,13 @@ def gerar_imagem(hg, om):
         if dia["chuva"] > 0:
             txt_mm = f"{dia['chuva']:.0f}mm"
             tw_mm  = draw.textlength(txt_mm, font=f9)
-            draw.text((282 - int(tw_mm)//2, cy_row+26), txt_mm, font=f9, fill=(70,130,210))
+            draw.text((282 - int(tw_mm)//2, cy_row+26), txt_mm, font=f9, fill=(125,180,255))
 
         n_txt = f"{dia['tn']}°"
         t_txt = f"{dia['tx']}°"
         tw    = draw.textlength(n_txt, font=fb11)
-        draw.text((LARGURA-58,           cy_row), n_txt, font=fb11, fill=(60,130,210))
-        draw.text((LARGURA-58+int(tw)+3, cy_row), t_txt, font=fb11, fill=(210,70,30))
+        draw.text((LARGURA-58,           cy_row), n_txt, font=fb11, fill=(125,190,255))
+        draw.text((LARGURA-58+int(tw)+3, cy_row), t_txt, font=fb11, fill=(255,138,92))
 
     try:
         logo_url = "https://raw.githubusercontent.com/gitprocessoscoopermil/previsao-tempo/main/logotipo-coopermil-jpg.jpg"
@@ -333,6 +337,7 @@ def gerar_imagem(hg, om):
         r2, g2, b2 = data[:,:,0], data[:,:,1], data[:,:,2]
         mask = (r2 > 220) & (g2 > 220) & (b2 > 220)
         data[:,:,3] = np.where(mask, 0, 255)
+        data[:,:,0] = 255; data[:,:,1] = 255; data[:,:,2] = 255  # logo branco
         logo = Image.fromarray(data)
         ratio = 22 / logo.height
         logo  = logo.resize((int(logo.width * ratio), 22), Image.LANCZOS)
